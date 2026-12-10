@@ -22,7 +22,7 @@ GET /health (CORS open, for the Dashboard) reports:
     last_event_age_s    seconds since the last Pico or fake encoder event, or null
     last_virtual_age_s  seconds since the last virtual turn (POST /control/enc), or null
     last_source         where the last turn came from: pico, fake or virtual (null before any)
-    reuben_alive        reuben's structure channel accepts a TCP connection
+    reuben_alive        reuben's engine channel accepts a TCP connection
     fake_encoders       true when --fake-encoders stands in for the Picos
     state               the loop mix state, 0-12 (how busy the pipes are)
     awake_knobs         knobs turned in the last few seconds
@@ -39,9 +39,9 @@ GET /state is what the surface draws: the layout (boards, encoders per board),
 each knob's awake/level/position, the loop levels and the mix state.
 
 Tuning comes from settings.json beside this file. Ports come from ShowControl/network.json, elements.pipes: http_port (health),
-reuben_osc_port (reuben's OSC input) and reuben_structure_port (liveness). The
+reuben_osc_port (reuben's OSC input) and reuben_engine_port (liveness). The
 two reuben ports must equal reuben's defaults, 9000 and 9124. play has no flag
-for its OSC port, and the bridge reaches the structure channel on loopback, which
+for its OSC port, and the bridge reaches the engine channel on loopback, which
 pipes-reuben's 0.0.0.0 bind (deploy/pipes-reuben.service) includes.
 
 Usage (from the repo root):
@@ -368,7 +368,7 @@ def make_app(state: BridgeState, reuben_alive: Callable[[], bool], fake_encoders
 class PipesConfig:
     http_port: int
     reuben_osc_port: int
-    reuben_structure_port: int
+    reuben_engine_port: int
 
 
 def load_pipes_config(network_path: str | Path | None = None) -> PipesConfig:
@@ -376,7 +376,7 @@ def load_pipes_config(network_path: str | Path | None = None) -> PipesConfig:
     return PipesConfig(
         http_port=int(pipes["http_port"]),
         reuben_osc_port=int(pipes["reuben_osc_port"]),
-        reuben_structure_port=int(pipes["reuben_structure_port"]),
+        reuben_engine_port=int(pipes["reuben_engine_port"]),
     )
 
 
@@ -419,7 +419,7 @@ def main() -> None:
 
     app = make_app(
         state,
-        lambda: tcp_port_open(args.reuben_host, cfg.reuben_structure_port),
+        lambda: tcp_port_open(args.reuben_host, cfg.reuben_engine_port),
         fake_encoders=args.fake_encoders,
         status=controller.status,
         on_event=inject,

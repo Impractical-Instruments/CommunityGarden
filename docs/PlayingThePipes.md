@@ -15,7 +15,7 @@ Two Pi Pico microcontrollers (ADR-0014) read rotary encoders mounted on the valv
 | Service | What it runs | What it does |
 |---|---|---|
 | `pipes-bridge` | `encoder_bridge.py` | Finds the Picos by USB vendor ID on any port, turns their detents into knob and loop values (`pipes_control.py`, tuned by `settings.json`), and sends them to reuben as OSC every 10 ms. Serves `/health` |
-| `pipes-reuben` | `reuben play reuben/pipes.json --io-map reuben/pipes.profile.json --structure-addr 0.0.0.0:<port>` | The audio engine: plays the instrument on the audio interface the device profile names. Its structure channel is open to the LAN with a token, so an editor can [attach](#attaching-an-editor) |
+| `pipes-reuben` | `reuben play reuben/pipes.json --io-map reuben/pipes.profile.json --engine-addr 0.0.0.0:<port>` | The audio engine: plays the instrument on the audio interface the device profile names. Its engine channel is open to the LAN with a token, so an editor can [attach](#attaching-an-editor) |
 
 [reuben](../vendor/reuben) is our audio engine, a git submodule at `vendor/reuben`, built from source on the box. The instrument is `ShowControl/PlayingThePipes/reuben/pipes.json`: 12 grain voices (one per encoder, dry), 13 stereo loops whose levels follow how busy the pipes are, the mic echo, and a limited master. Each voice, loop, echo side and limiter side is a nested child from `reuben/patches/`.
 
@@ -57,7 +57,7 @@ Everything (grains, loops, mic echo) is summed into the master: the master volum
 | `picos_connected` | How many Pico serial ports are open |
 | `boards` | Which board IDs have been heard from (`[0, 1]` when both are up) |
 | `last_event_age_s` | Seconds since a Pico last sent a turn; `null` if none yet |
-| `reuben_alive` | reuben's structure channel accepts a connection |
+| `reuben_alive` | reuben's engine channel accepts a connection |
 | `last_virtual_age_s`, `last_source` | Turns from the Dashboard's virtual encoder surface, kept apart so they never make the Picos look connected |
 | `fake_encoders` | The bridge was started with `--fake-encoders` (never on the box) |
 
@@ -112,7 +112,7 @@ How `pipes-reuben` reaches the audio interface: on Raspberry Pi OS with desktop,
 make pipes-editor                         # PIPES_HOST=<ssh host> if the box isn't the `pipes` ssh alias
 ```
 
-It reads the token from the box over ssh and attaches to `reuben_structure_port` from `network.json`. The first run builds the editor (minutes).
+It reads the token from the box over ssh and attaches to `reuben_engine_port` from `network.json`. The first run builds the editor (minutes).
 
 - **The token** is in `/etc/community-garden/pipes-reuben.env` on the box, readable by root and `ii`. `install.sh` makes it on the first deploy and keeps it after that. To rotate it, delete the file and redeploy.
 - **The link is unencrypted**, token included. Use it only on the show LAN or another network you trust. Over an untrusted network, use an SSH tunnel: `ssh -N -L 9124:127.0.0.1:9124 pipes`, then attach to `127.0.0.1:9124`.

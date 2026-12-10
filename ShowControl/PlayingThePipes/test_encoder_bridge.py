@@ -449,7 +449,7 @@ def test_the_dashboard_page_reads_only_fields_the_bridge_returns():
 def test_config_comes_from_network_json():
     pipes = json.loads(NETWORK.read_text())["elements"]["pipes"]
     cfg = eb.load_pipes_config()
-    assert cfg == eb.PipesConfig(pipes["http_port"], pipes["reuben_osc_port"], pipes["reuben_structure_port"])
+    assert cfg == eb.PipesConfig(pipes["http_port"], pipes["reuben_osc_port"], pipes["reuben_engine_port"])
 
 
 def test_reuben_ports_match_what_reuben_play_binds():
@@ -461,4 +461,4 @@ def test_reuben_ports_match_what_reuben_play_binds():
         pytest.skip("vendor/reuben is not checked out")
     cfg = eb.load_pipes_config()
     assert f"pub const DEFAULT_OSC_PORT: u16 = {cfg.reuben_osc_port};" in osc_rs.read_text()
-    assert f'DEFAULT_STRUCTURE_ADDR: &str = "127.0.0.1:{cfg.reuben_structure_port}";' in wire_rs.read_text()
+    assert f'DEFAULT_ENGINE_ADDR: &str = "127.0.0.1:{cfg.reuben_engine_port}";' in wire_rs.read_text()

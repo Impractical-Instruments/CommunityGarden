@@ -106,9 +106,9 @@ pipes-surface: reuben uv
 PIPES_HOST ?= pipes
 PIPES_REUBEN_ENV := /etc/community-garden/pipes-reuben.env
 pipes-editor: cargo uv
-	@port=$$($(RUN) python -c "from OSCFabric.config import load_network_config as n; print(n()['elements']['pipes']['reuben_structure_port'])") || exit 1; \
+	@port=$$($(RUN) python -c "from OSCFabric.config import load_network_config as n; print(n()['elements']['pipes']['reuben_engine_port'])") || exit 1; \
 	host=$$(ssh -G $(PIPES_HOST) | awk '$$1 == "hostname" {print $$2}'); \
-	token=$$(ssh $(PIPES_HOST) "sed -n 's/^REUBEN_STRUCTURE_TOKEN=//p' $(PIPES_REUBEN_ENV)"); \
+	token=$$(ssh $(PIPES_HOST) "sed -n 's/^REUBEN_ENGINE_TOKEN=//p' $(PIPES_REUBEN_ENV)"); \
 	[ -n "$$token" ] || { echo "No token from $(PIPES_HOST):$(PIPES_REUBEN_ENV). Deploy Playing the Pipes there first."; exit 1; }; \
 	echo "Attaching to $$host:$$port"; \
-	cd $(REUBEN_DIR) && REUBEN_STRUCTURE_TOKEN=$$token cargo run --release -p reuben-editor -- --attach $$host:$$port
+	cd $(REUBEN_DIR) && REUBEN_ENGINE_TOKEN=$$token cargo run --release -p reuben-editor -- --attach $$host:$$port

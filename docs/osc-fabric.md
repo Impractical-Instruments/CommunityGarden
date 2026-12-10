@@ -65,7 +65,7 @@ Every IP, MAC and port on the Show Network. Nothing else may hold one (AGENTS.md
 
 - `lan.gateway`, `lan.netmask`: the Show Network, for the location controllers' static addresses.
 - `heartbeat_interval_s`, `change_epsilon`: the send rule above.
-- `elements.<name>` for `treehouse`, `flowerbeds`, `captcha`, `pipes`: `ip`, `osc_port`, `http_port` (the Element's monitoring server). Only the TreeHouse's `osc_port` has a listener. `pipes` also has `reuben_osc_port` and `reuben_structure_port`.
+- `elements.<name>` for `treehouse`, `flowerbeds`, `captcha`, `pipes`: `ip`, `osc_port`, `http_port` (the Element's monitoring server). Only the TreeHouse's `osc_port` has a listener. `pipes` also has `reuben_osc_port` and `reuben_engine_port`.
 - `firmware.flowerbeds_controller_<N>`: `ip`, `mac`, `osc_port`. A new board is a new entry.
 - `firmware.treehouse_<location>` for `swannatopia`, `julia`, `jess`, `dormer`, `garage`: `ip`, `osc_port`. `mac` is null and not read.
 - `firmware.treehouse_branch`: all null. The Branch controller is on USB serial (ADR-0005).
