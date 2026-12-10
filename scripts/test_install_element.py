@@ -182,15 +182,15 @@ def test_python_units_run_the_python_their_installer_sets_up(element, unit_file)
     assert exec_start == expected
 
 
-def test_pipes_writes_the_structure_channel_token_and_address(tmp_path):
+def test_pipes_writes_the_engine_channel_token_and_address(tmp_path):
     _, log, status = _run(_clone_at(tmp_path / "Garden", "PlayingThePipes"), tmp_path)
 
     assert status == 0
     env_file = _env_file(tmp_path)
-    port = json.loads((REPO_ROOT / "ShowControl" / "network.json").read_text())["elements"]["pipes"]["reuben_structure_port"]
+    port = json.loads((REPO_ROOT / "ShowControl" / "network.json").read_text())["elements"]["pipes"]["reuben_engine_port"]
     env = _env(env_file)
-    assert env["PIPES_STRUCTURE_ADDR"] == f"0.0.0.0:{port}"
-    assert re.fullmatch(r"[0-9a-f]{32}", env["REUBEN_STRUCTURE_TOKEN"])
+    assert env["PIPES_ENGINE_ADDR"] == f"0.0.0.0:{port}"
+    assert re.fullmatch(r"[0-9a-f]{32}", env["REUBEN_ENGINE_TOKEN"])
     assert env_file.stat().st_mode & 0o777 == 0o640, "the token must not be world-readable"
     assert f"chown root:{getpass.getuser()} {env_file}.new" in log
     assert log.index(f"chown root:{getpass.getuser()} {env_file}.new") < log.index("systemctl daemon-reload")
@@ -199,14 +199,27 @@ def test_pipes_writes_the_structure_channel_token_and_address(tmp_path):
 def test_pipes_keeps_the_token_across_deploys(tmp_path):
     env_file = _env_file(tmp_path)
     env_file.parent.mkdir(parents=True)
+    env_file.write_text("REUBEN_ENGINE_TOKEN=0123456789abcdef0123456789abcdef\nPIPES_ENGINE_ADDR=0.0.0.0:1\n")
+
+    _, _, status = _run(_clone_at(tmp_path / "Garden", "PlayingThePipes"), tmp_path)
+
+    assert status == 0
+    env = _env(env_file)
+    assert env["REUBEN_ENGINE_TOKEN"] == "0123456789abcdef0123456789abcdef"
+    assert env["PIPES_ENGINE_ADDR"] != "0.0.0.0:1", "the address follows network.json on every deploy"
+
+
+def test_pipes_carries_over_a_token_written_under_the_structure_channel_name(tmp_path):
+    env_file = _env_file(tmp_path)
+    env_file.parent.mkdir(parents=True)
     env_file.write_text("REUBEN_STRUCTURE_TOKEN=0123456789abcdef0123456789abcdef\nPIPES_STRUCTURE_ADDR=0.0.0.0:1\n")
 
     _, _, status = _run(_clone_at(tmp_path / "Garden", "PlayingThePipes"), tmp_path)
 
     assert status == 0
     env = _env(env_file)
-    assert env["REUBEN_STRUCTURE_TOKEN"] == "0123456789abcdef0123456789abcdef"
-    assert env["PIPES_STRUCTURE_ADDR"] != "0.0.0.0:1", "the address follows network.json on every deploy"
+    assert env["REUBEN_ENGINE_TOKEN"] == "0123456789abcdef0123456789abcdef"
+    assert "REUBEN_STRUCTURE_TOKEN" not in env and "PIPES_STRUCTURE_ADDR" not in env
 
 
 def test_pipes_reuben_unit_reads_the_installers_environment_file():
@@ -214,7 +227,7 @@ def test_pipes_reuben_unit_reads_the_installers_environment_file():
     installer = (REPO_ROOT / "ShowControl" / "PlayingThePipes" / "deploy" / "install.sh").read_text()
     path = re.search(r"^EnvironmentFile=(\S+)$", unit, flags=re.M).group(1)
     assert f'PIPES_REUBEN_ENV_FILE:-{path}}}' in installer
-    assert "--structure-addr ${PIPES_STRUCTURE_ADDR}" in unit
+    assert "--engine-addr ${PIPES_ENGINE_ADDR}" in unit
 
 
 def test_pipes_refuses_a_sample_that_is_still_an_lfs_pointer(tmp_path):
